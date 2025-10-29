@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vector Database System</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>Vector Database System</h1>
+    
+    <div class="section">
+        <h2>Save Text to Vector Database</h2>
+        <textarea id="textInput" placeholder="Enter text to save..."></textarea>
+        <button onclick="saveText()">Save Text</button>
+        <div id="saveResult" class="result" style="display:none;"></div>
+    </div>
+    
+    <div class="section">
+        <h2>Ask Question</h2>
+        <textarea id="questionInput" placeholder="Enter your question..."></textarea>
+        <button onclick="askQuestion()">Ask Question</button>
+        <div id="questionResult" class="result" style="display:none;"></div>
+    </div>
+
+    <script>
+        async function saveText() {
+            const text = document.getElementById('textInput').value;
+            if (!text.trim()) return;
+            
+            try {
+                const response = await fetch('/api/save-text', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('saveResult');
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `✅ Text saved successfully! ID: ${result.id}`;
+                    document.getElementById('textInput').value = '';
+                } else {
+                    resultDiv.innerHTML = `❌ Error: ${result.error}`;
+                }
+                
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                document.getElementById('saveResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('saveResult').style.display = 'block';
+            }
+        }
+        
+        async function askQuestion() {
+            const question = document.getElementById('questionInput').value;
+            if (!question.trim()) return;
+            
+            try {
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question })
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('questionResult');
+                
+                if (result.answer) {
+                    resultDiv.innerHTML = `
+                        <h3>Answer:</h3>
+                        <p>${result.answer}</p>
+                        <h4>Sources:</h4>
+                        <ul>${result.sources.map(source => `<li>${source.substring(0, 100)}...</li>`).join('')}</ul>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `❌ Error: ${result.error}`;
+                }
+                
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                document.getElementById('questionResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('questionResult').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

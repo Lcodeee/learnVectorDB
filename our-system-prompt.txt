@@ -1,0 +1,36 @@
+I would like to create a system which includes: 
+a docker container running postgres database 
+where I will save text data as vectors using vector database, 
+I would like to use the library "pg" to accomplish that. 
+please create the docker compose and docker file.
+
+also, I would like to have a front end page named "index.html" 
+where the user will be able to insert text to be saved in the vector db, 
+and will also be able to insert question and get answer 
+based on the data saved in the vector db.
+
+my systems backend  should be a node+express based and serve index.html 
+from folder named "public".
+
+my backend should "talk" to gemini, please use this library and code:
+import { GoogleGenAI } from "@google/genai";
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY
+});
+
+my api key is:
+AIzaSyBoK22s7o2ZkHTcAN1GVBjDxowOIrxm1sY
+
+my backend should have endpoint that recieves a piece of text 
+and sends it to gemini to get a vector back, using 'text-embedding-004' model, 
+then,  it sends it to pg library apis to save in our vector db.
+(the front end page index.html sends the user's inserted text to this endpoint).
+
+
+my backend should have endpoint that recieves a question (text) 
+and sends it to gemini to get a vector back, using 'text-embedding-004' model, 
+then,  it sends it to pg library apis to get back closest saved data from our vector db.
+(the front end page index.html sends the user's inserted question to this endpoint)
+after we get those closest saved data from our vector db we send them 
+to gemini and ask it to format an answer based on those closest saved data, 
+and return it to the front end to be displayed on the index.html page.
