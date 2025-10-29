@@ -34,3 +34,20 @@ then,  it sends it to pg library apis to get back closest saved data from our ve
 after we get those closest saved data from our vector db we send them 
 to gemini and ask it to format an answer based on those closest saved data, 
 and return it to the front end to be displayed on the index.html page.
+
+
+-------------------------------------------------------
+
+currently, my project works correctly, 
+when the user inserts text into the section 
+"Save Text to Vector Database" in index.html front end page - 
+my code sends it correctly to gemini and successfully 
+recieves back vector and saves into my vector db, 
+please add to my index.html right under the section 
+"Save Text to Vector Database" a new section 
+where the user will be able to upload a pdf file and the text 
+from the pdf file will be sent to gemini to get back 
+a vector to store in the db 
+(so my webpage will also offer the indsertion as pdf insert of typing text.)
+
+add all needed code to implement this functionality

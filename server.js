@@ -1,9 +1,10 @@
 const express = require('express');
 const { GoogleGenAI } = require('@google/genai');
-
 const { Pool } = require('pg');
 const cors = require('cors');
 const path = require('path');
+const multer = require('multer');
+const pdf = require('pdf-parse');
 
 const app = express();
 const port = 3000;
@@ -11,6 +12,8 @@ const port = 3000;
 app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
+
+const upload = multer({ storage: multer.memoryStorage() });
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY
@@ -49,6 +52,26 @@ app.post('/api/save-text', async (req, res) => {
   } catch (error) {
     console.error('Error saving text:', error);
     res.status(500).json({ error: 'Failed to save text' });
+  }
+});
+
+app.post('/api/save-pdf', upload.single('pdf'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No PDF file uploaded' });
+    }
+
+    const pdfData = await pdf(req.file.buffer);
+    const text = pdfData.text;
+    
+    const embedding = await getEmbedding(text);
+    const query = 'INSERT INTO documents (content, embedding) VALUES ($1, $2) RETURNING id';
+    const result = await pool.query(query, [text, JSON.stringify(embedding)]);
+
+    res.json({ success: true, id: result.rows[0].id, extractedText: text.substring(0, 200) + '...' });
+  } catch (error) {
+    console.error('Error saving PDF:', error);
+    res.status(500).json({ error: 'Failed to save PDF' });
   }
 });
 

@@ -24,6 +24,13 @@
     </div>
     
     <div class="section">
+        <h2>Upload PDF to Vector Database</h2>
+        <input type="file" id="pdfInput" accept=".pdf">
+        <button onclick="uploadPDF()">Upload PDF</button>
+        <div id="pdfResult" class="result" style="display:none;"></div>
+    </div>
+    
+    <div class="section">
         <h2>Ask Question</h2>
         <textarea id="questionInput" placeholder="Enter your question..."></textarea>
         <button onclick="askQuestion()">Ask Question</button>
@@ -56,6 +63,37 @@
             } catch (error) {
                 document.getElementById('saveResult').innerHTML = `❌ Error: ${error.message}`;
                 document.getElementById('saveResult').style.display = 'block';
+            }
+        }
+        
+        async function uploadPDF() {
+            const fileInput = document.getElementById('pdfInput');
+            const file = fileInput.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('pdf', file);
+            
+            try {
+                const response = await fetch('/api/save-pdf', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                const resultDiv = document.getElementById('pdfResult');
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `✅ PDF uploaded successfully! ID: ${result.id}<br><strong>Extracted text preview:</strong> ${result.extractedText}`;
+                    fileInput.value = '';
+                } else {
+                    resultDiv.innerHTML = `❌ Error: ${result.error}`;
+                }
+                
+                resultDiv.style.display = 'block';
+            } catch (error) {
+                document.getElementById('pdfResult').innerHTML = `❌ Error: ${error.message}`;
+                document.getElementById('pdfResult').style.display = 'block';
             }
         }
         
